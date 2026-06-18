@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* abby-prod-v2 design language (dark, cyan primary, Plus Jakarta Sans) */
+:root {
+  --bg: #07090d; /* background.default */
+  --paper: #11151c; /* background.paper */
+  --neutral: #161b24; /* background.neutral */
+  --border: rgba(145, 158, 171, 0.2); /* divider */
+  --text: #edf1f6; /* text.primary */
+  --muted: #919eab; /* text.secondary / grey.500 */
+  --disabled: #637381; /* grey.600 */
+  --accent: #00ceff; /* primary.main */
+  --accent-dark: #00a5cc;
+  --secondary: #8e33ff;
+  --green: #2fbe7e; /* success.main */
+  --red: #f2555a; /* error.main */
+  --warning: #d9a000;
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 0 2px 0 rgba(0, 0, 0, 0.2),
+    0 12px 24px -4px rgba(0, 0, 0, 0.12);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-neutral: var(--neutral);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--border);
+}
+
+code,
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Card / panel — abby's signature 16px radius + inset-highlight shadow */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.08s, background 0.15s, border-color 0.15s;
+}
+.btn:hover {
+  background: rgba(145, 158, 171, 0.08);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+/* soft accent variant (abby "soft" buttons/chips) */
+.btn-accent {
+  background: rgba(0, 206, 255, 0.16);
+  color: var(--accent);
+  border-color: transparent;
+}
+.btn-accent:hover {
+  background: rgba(0, 206, 255, 0.32);
+}
+.btn-green {
+  background: rgba(47, 190, 126, 0.16);
+  color: var(--green);
+  border-color: transparent;
+}
+.btn-green:hover {
+  background: rgba(47, 190, 126, 0.32);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pos {
+  color: var(--green);
+}
+.neg {
+  color: var(--red);
+}
+
+/* soft chip */
+.chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(145, 158, 171, 0.16);
+  color: var(--muted);
+}
+
+.overline {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--disabled);
+}

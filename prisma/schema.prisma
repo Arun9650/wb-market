@@ -1,0 +1,92 @@
+// App-state DB for market-trigger. Holds the automations, the trigger events
+// they produce, and the social posts generated from each trigger.
+// This is SEPARATE from the abby-prod-v2 analytics DB (which we only read).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// One row per (asset, detector). Enabling/pausing an automation is done here.
+// `config` is a JSON string of the detector thresholds (see lib/detectors.ts).
+model Automation {
+  id        String   @id @default(cuid())
+  asset     String // e.g. "XAU/USD"
+  base      String // e.g. "XAU"
+  quote     String // e.g. "USD"
+  detector  String // SHARP_MOVE | ROUND_TRIP | HIGH_VOL | FLAT
+  enabled   Boolean  @default(true)
+  config    String   @default("{}") // JSON string of thresholds
+  lastRunAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  triggers TriggerEvent[]
+
+  @@unique([asset, detector])
+  @@index([enabled])
+}
+
+// One row each time a detector fires. `dedupeKey` prevents re-firing the same
+// event (same asset+detector+market-day).
+model TriggerEvent {
+  id           String  @id @default(cuid())
+  automationId String
+  asset        String
+  detector     String
+  dedupeKey    String  @unique
+  headline     String // short human summary, e.g. "XAU/USD round-trip: -2.1% then +2.0%"
+  severity     String  @default("info") // info | notable | major
+  // Numbers describing the move (JSON string): { changePct, zScore, realizedVol, ... }
+  metrics      String  @default("{}")
+  // The daily close series used, for the dashboard sparkline (JSON string of {t,close}[]).
+  series       String  @default("[]")
+  // Snapshot of aggregate client PnL/book context at trigger time (JSON string).
+  clientContext String @default("{}")
+  // Branded social-card chart for this trigger (SVG markup).
+  chartSvg     String  @default("")
+  marketDay    DateTime
+  createdAt    DateTime @default(now())
+
+  automation Automation    @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  posts      GeneratedPost[]
+
+  @@index([createdAt])
+  @@index([asset])
+}
+
+// One row per platform variant of the post generated from a trigger.
+model GeneratedPost {
+  id        String   @id @default(cuid())
+  triggerId String
+  platform  String // x | instagram | linkedin
+  body      String
+  status    String   @default("draft") // draft | approved | rejected | posted | failed
+  // Populated once actually posted (or attempted). JSON string.
+  postResult String  @default("{}")
+  reviewedAt DateTime?
+  postedAt  DateTime?
+  createdAt DateTime @default(now())
+
+  trigger TriggerEvent @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([platform])
+}
+
+// Audit log of each detection cycle.
+model RunLog {
+  id            String   @id @default(cuid())
+  startedAt     DateTime @default(now())
+  finishedAt    DateTime?
+  assetsScanned Int      @default(0)
+  triggersFired Int      @default(0)
+  postsCreated  Int      @default(0)
+  ok            Boolean  @default(true)
+  error         String?
+  notes         String   @default("")
+}
